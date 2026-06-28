@@ -1,0 +1,4 @@
+TITLE     ENAP ligand
+ATOM      1  C00 ENAP    1       1.000   1.000   0.000
+ATOM      2  H00 ENAP    1       2.000   1.000   0.000
+END

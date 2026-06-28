@@ -1,0 +1,4 @@
+REMARK   default-branch fixture
+ATOM      1    N ALA A   1      12.345  -6.789   0.500  0.50 10.00           N
+END
+CONECT    1
