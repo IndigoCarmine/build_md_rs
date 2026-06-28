@@ -1,0 +1,11 @@
+%NProcShared=24
+%Chk=test molecule.chk
+#p opt b3lyp/6-31+g(d,p) int=fine pop=full
+
+test molecule
+
+0 1
+C 1.000000 2.000000 3.000000
+H 4.000000 5.000000 6.000000
+
+

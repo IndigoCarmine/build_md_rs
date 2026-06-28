@@ -1,0 +1,12 @@
+%NProcShared=24
+%Chk=frag.chk
+#p opt b3lyp/6-31+g(d,p) int=fine pop=full
+
+frag
+
+0 1 0 1 0 1 1 0
+C(Fragment=1) 1.0 2.0 3.0
+H(Fragment=2) 4.0 5.0 6.0
+O(Fragment=2) -0.5 0.25 7.125
+
+
