@@ -223,8 +223,15 @@ impl XyzMolecule {
     /// Write an XYZ file (Python `save_xyz`): count line, name line, then one
     /// `symbol x y z` line per atom — each terminated by `\n`, so the file **has** a
     /// trailing newline (distinct from [`to_xyz_string`](Self::to_xyz_string)).
-    pub fn save_xyz(&self, path: impl AsRef<Path>) -> Result<()> {
+    ///
+    /// `filename` mirrors Python's `save_xyz(filename=None)`: when `None`, the file
+    /// is written as `name + ".xyz"` in the current directory. (Python deletes any
+    /// pre-existing file then opens with mode `"x"`; `File::create` truncates, which
+    /// reaches the same end state — a documented, safe simplification.)
+    pub fn save_xyz(&self, filename: Option<&str>) -> Result<()> {
         use std::io::Write;
+        let default = format!("{}.xyz", self.name);
+        let path = filename.unwrap_or(&default);
         let mut f = std::fs::File::create(path)?;
         writeln!(f, "{}", self.children.len())?;
         writeln!(f, "{}", self.name)?;
@@ -234,8 +241,14 @@ impl XyzMolecule {
         Ok(())
     }
 
-    /// Build the Gaussian `.gjf` body (Python `generate_gaussian_input`).
-    fn gaussian_text(&self, param: &str) -> String {
+    /// Gaussian `.gjf` body as a string (Python `generate_gaussian_input`, returned
+    /// rather than written). `param` defaults to [`GAUSSIAN_PARAM_DEFAULT`] with
+    /// `{name}` filled with `self.name`; the body is `param`, blank line, name,
+    /// blank line, `0 1`, then `symbol x y z` (via [`fmt6`]) per atom, then two
+    /// trailing blank lines.
+    pub fn generate_gaussian_text(&self, param: Option<&str>) -> String {
+        let default = GAUSSIAN_PARAM_DEFAULT.replace("{name}", &self.name);
+        let param = param.unwrap_or(&default);
         let mut out = String::new();
         out.push_str(param);
         out.push('\n');
@@ -253,13 +266,10 @@ impl XyzMolecule {
     }
 
     /// Write a Gaussian input file to `dir + name + ".gjf"` (string concat, no path
-    /// separator — matching Python). `param` defaults to [`GAUSSIAN_PARAM_DEFAULT`]
-    /// with `{name}` filled in.
+    /// separator — matching Python). Body is [`generate_gaussian_text`](Self::generate_gaussian_text).
     pub fn generate_gaussian_input(&self, dir: &str, param: Option<&str>) -> Result<()> {
         use std::io::Write;
-        let default = GAUSSIAN_PARAM_DEFAULT.replace("{name}", &self.name);
-        let param = param.unwrap_or(&default);
-        let text = self.gaussian_text(param);
+        let text = self.generate_gaussian_text(param);
         let path = format!("{dir}{}.gjf", self.name);
         let mut f = std::fs::File::create(path)?;
         f.write_all(text.as_bytes())?;
@@ -395,10 +405,11 @@ impl XyzSubstructure {
         self.molecules.iter().map(|m| m.children.len()).sum()
     }
 
-    /// All atoms of all molecules as one XYZ-style document (Python `extract_xyz`):
-    /// total-count line, a **blank** line, then `symbol x y z` (via [`fmt6`]) per
-    /// atom — each terminated by `\n` (trailing newline present).
-    pub fn extract_xyz(&self) -> String {
+    /// All atoms of all molecules as one XYZ-style document (the string content
+    /// Python's `extract_xyz` writes): total-count line, a **blank** line (NOT the
+    /// name — matching Python), then `symbol x y z` (via [`fmt6`]) per atom — each
+    /// terminated by `\n` (trailing newline present).
+    pub fn extract_xyz_string(&self) -> String {
         let mut out = String::new();
         out.push_str(&self.total_atoms().to_string());
         out.push('\n');
@@ -412,19 +423,24 @@ impl XyzSubstructure {
         out
     }
 
-    /// Write [`extract_xyz`](Self::extract_xyz) to a file.
-    pub fn extract_xyz_file(&self, path: impl AsRef<Path>) -> Result<()> {
+    /// Write the [`extract_xyz_string`](Self::extract_xyz_string) document to `path`
+    /// (Python `extract_xyz(filename)`).
+    pub fn extract_xyz(&self, path: impl AsRef<Path>) -> Result<()> {
         use std::io::Write;
         let mut f = std::fs::File::create(path)?;
-        f.write_all(self.extract_xyz().as_bytes())?;
+        f.write_all(self.extract_xyz_string().as_bytes())?;
         Ok(())
     }
 
-    /// Gaussian `.gjf` body for the whole substructure (Python
-    /// `XyzSubstructure.generate_gaussian_input`). Molecule names are reassigned to
-    /// `"1".."n"`; in `fragment` mode each atom carries a `(Fragment=<i>)` tag and
-    /// coordinates are written with [`py_float_str`] (divergence **F5**).
-    fn substructure_gaussian_text(&self, param: &str, fragment: bool) -> String {
+    /// Gaussian `.gjf` body for the whole substructure as a string (Python
+    /// `XyzSubstructure.generate_gaussian_input`, returned rather than written).
+    /// Molecule names are reassigned to `"1".."n"`; in `fragment` mode each atom
+    /// carries a `(Fragment=<i>)` tag and coordinates are written with
+    /// [`py_float_str`] (divergence **F5**). `param` defaults to
+    /// [`GAUSSIAN_PARAM_DEFAULT`] with `{name}` filled with `self.name`.
+    pub fn generate_gaussian_text(&self, param: Option<&str>, fragment: bool) -> String {
+        let default = GAUSSIAN_PARAM_DEFAULT.replace("{name}", &self.name);
+        let param = param.unwrap_or(&default);
         let n = self.molecules.len();
         let mut out = String::new();
         out.push_str(param);
@@ -476,9 +492,7 @@ impl XyzSubstructure {
         fragment: bool,
     ) -> Result<()> {
         use std::io::Write;
-        let default = GAUSSIAN_PARAM_DEFAULT.replace("{name}", &self.name);
-        let param = param.unwrap_or(&default);
-        let text = self.substructure_gaussian_text(param, fragment);
+        let text = self.generate_gaussian_text(param, fragment);
         let path = format!("{dir}{}.gjf", self.name);
         let mut f = std::fs::File::create(path)?;
         f.write_all(text.as_bytes())?;
@@ -574,7 +588,7 @@ mod tests {
     fn save_xyz_has_trailing_newline() {
         let m = XyzMolecule::from_xyz_file(fixture("test_molecule.xyz")).unwrap();
         let path = tmp_path("save.xyz");
-        m.save_xyz(&path).unwrap();
+        m.save_xyz(Some(&path)).unwrap();
         let text = fs::read_to_string(&path).unwrap();
         fs::remove_file(&path).ok();
         assert!(text.ends_with('\n'), "save_xyz must end with a newline");
@@ -619,17 +633,21 @@ mod tests {
         assert_eq!(m.children[0].coordinate(), Coordinate::new(1.0, 2.0, 3.0));
     }
 
-    // 5. Gaussian input (molecule) matches the Python-generated golden.
+    // 5. Gaussian text (molecule) matches the Python-generated golden, and the file
+    //    writer (`generate_gaussian_input`) writes exactly that text to `dir+name.gjf`.
     #[test]
     fn gaussian_molecule_matches_golden() {
         let m = XyzMolecule::from_xyz_file(fixture("test_molecule.xyz")).unwrap();
+        let text = m.generate_gaussian_text(None);
+        assert_eq!(text, golden("xyz_gaussian.gjf"));
+
         let dir = tmp_path("gjf_dir");
         fs::create_dir_all(&dir).unwrap();
         let dir_with_sep = format!("{dir}/");
         m.generate_gaussian_input(&dir_with_sep, None).unwrap();
         let produced = fs::read_to_string(format!("{dir_with_sep}{}.gjf", m.name)).unwrap();
         fs::remove_dir_all(&dir).ok();
-        assert_eq!(produced, golden("xyz_gaussian.gjf"));
+        assert_eq!(produced, text);
     }
 
     // 5b. Gaussian input (substructure, fragment + non-fragment) matches goldens.
@@ -647,23 +665,27 @@ mod tests {
 
         // fragment = true
         let sub = XyzSubstructure::new(vec![mol1.clone(), mol2.clone()], "frag");
+        let frag_text = sub.generate_gaussian_text(None, true);
+        assert_eq!(frag_text, golden("xyz_gaussian_fragment.gjf"));
         let dir = tmp_path("gjf_frag");
         fs::create_dir_all(&dir).unwrap();
         let dws = format!("{dir}/");
         sub.generate_gaussian_input(&dws, None, true).unwrap();
         let produced = fs::read_to_string(format!("{dws}{}.gjf", sub.name)).unwrap();
         fs::remove_dir_all(&dir).ok();
-        assert_eq!(produced, golden("xyz_gaussian_fragment.gjf"));
+        assert_eq!(produced, frag_text);
 
         // fragment = false
         let sub2 = XyzSubstructure::new(vec![mol1, mol2], "nofrag");
+        let nofrag_text = sub2.generate_gaussian_text(None, false);
+        assert_eq!(nofrag_text, golden("xyz_gaussian_nofrag.gjf"));
         let dir2 = tmp_path("gjf_nofrag");
         fs::create_dir_all(&dir2).unwrap();
         let dws2 = format!("{dir2}/");
         sub2.generate_gaussian_input(&dws2, None, false).unwrap();
         let produced2 = fs::read_to_string(format!("{dws2}{}.gjf", sub2.name)).unwrap();
         fs::remove_dir_all(&dir2).ok();
-        assert_eq!(produced2, golden("xyz_gaussian_nofrag.gjf"));
+        assert_eq!(produced2, nofrag_text);
     }
 
     // 5c. extract_xyz matches the Python golden (blank 2nd line, trailing newline).
@@ -679,7 +701,14 @@ mod tests {
             ],
         );
         let sub = XyzSubstructure::new(vec![mol1, mol2], "ex");
-        assert_eq!(sub.extract_xyz(), golden("xyz_extract.txt"));
+        assert_eq!(sub.extract_xyz_string(), golden("xyz_extract.txt"));
+
+        // The file writer emits exactly the same bytes.
+        let path = tmp_path("extract.xyz");
+        sub.extract_xyz(&path).unwrap();
+        let written = fs::read_to_string(&path).unwrap();
+        fs::remove_file(&path).ok();
+        assert_eq!(written, sub.extract_xyz_string());
     }
 
     // 6. translate-then-rotate is reversible to ~1e-9.
