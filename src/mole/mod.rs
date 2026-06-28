@@ -20,4 +20,8 @@ pub use error::{Error, Result};
 pub use molecule::{Molecule, Substructure, coords_equal};
 pub use transform::{Coordinate, Plane, Rotation, Transform, fit_plane};
 
-// Per-format re-exports are appended by each format module's integration step.
+// Per-format types.
+pub use fast::{DEFAULT_CLASH_DISTANCE, FastStruct};
+pub use gro::{GroAtom, GroFile};
+pub use pdb::{PdbAtom, PdbFile};
+pub use xyz::{GAUSSIAN_PARAM_DEFAULT, XyzAtom, XyzMolecule, XyzSubstructure};

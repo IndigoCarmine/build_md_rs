@@ -24,8 +24,8 @@ use std::path::Path;
 use crate::mole::atom::{Atom, AtomBase};
 use crate::mole::error::{Error, Result};
 use crate::mole::format::{fmt6, py_float_str};
-use crate::mole::molecule::{rotate_atoms, translate_atoms, Molecule, Substructure};
-use crate::mole::transform::{fit_plane, Coordinate, Rotation, Transform};
+use crate::mole::molecule::{Molecule, Substructure, rotate_atoms, translate_atoms};
+use crate::mole::transform::{Coordinate, Rotation, Transform, fit_plane};
 
 /// Default Gaussian header template (Python `gaussian_param_default`). `{name}` is
 /// filled with the molecule/substructure name. Carries a trailing newline, exactly
@@ -125,7 +125,9 @@ impl XyzMolecule {
             }
             let cols: Vec<&str> = line.split_whitespace().collect();
             if cols.len() < 4 {
-                return Err(Error::ParseXyz(format!("atom line needs 4+ columns: {line:?}")));
+                return Err(Error::ParseXyz(format!(
+                    "atom line needs 4+ columns: {line:?}"
+                )));
             }
             let x = parse_xyz_f64(cols[1])?;
             let y = parse_xyz_f64(cols[2])?;
@@ -573,7 +575,11 @@ mod tests {
         assert_eq!(m.children[1].symbol(), "H");
         assert_eq!(m.children[1].coordinate(), Coordinate::new(4.0, 5.0, 6.0));
         // index hard-coded to 0 for every atom, charge dropped.
-        assert!(m.children.iter().all(|a| a.index() == 0 && a.charge.is_none()));
+        assert!(
+            m.children
+                .iter()
+                .all(|a| a.index() == 0 && a.charge.is_none())
+        );
     }
 
     // 2. to_xyz_string is byte-exact with the golden (no trailing newline).
@@ -653,7 +659,11 @@ mod tests {
     // 5b. Gaussian input (substructure, fragment + non-fragment) matches goldens.
     #[test]
     fn gaussian_substructure_matches_golden() {
-        let mol1 = XyzMolecule::new("one", 0, vec![XyzAtom::new("C", 1, Coordinate::new(1.0, 2.0, 3.0))]);
+        let mol1 = XyzMolecule::new(
+            "one",
+            0,
+            vec![XyzAtom::new("C", 1, Coordinate::new(1.0, 2.0, 3.0))],
+        );
         let mol2 = XyzMolecule::new(
             "two",
             0,
@@ -691,7 +701,11 @@ mod tests {
     // 5c. extract_xyz matches the Python golden (blank 2nd line, trailing newline).
     #[test]
     fn extract_xyz_matches_golden() {
-        let mol1 = XyzMolecule::new("one", 0, vec![XyzAtom::new("C", 1, Coordinate::new(1.0, 2.0, 3.0))]);
+        let mol1 = XyzMolecule::new(
+            "one",
+            0,
+            vec![XyzAtom::new("C", 1, Coordinate::new(1.0, 2.0, 3.0))],
+        );
         let mol2 = XyzMolecule::new(
             "two",
             0,
@@ -762,10 +776,7 @@ mod tests {
     fn get_child_positional_and_oob() {
         let m = XyzMolecule::from_xyz_file(fixture("test_molecule.xyz")).unwrap();
         assert_eq!(m.get_child(1).unwrap().symbol(), "H");
-        assert!(matches!(
-            m.get_child(5),
-            Err(Error::IndexOutOfRange(5))
-        ));
+        assert!(matches!(m.get_child(5), Err(Error::IndexOutOfRange(5))));
     }
 
     // Extra: from_substructure copies molecules, drops charge, names substructure "".

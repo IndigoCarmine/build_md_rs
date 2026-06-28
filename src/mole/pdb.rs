@@ -549,11 +549,23 @@ mod tests {
     fn branch_selection_is_correct_per_fixture() {
         let ob = PdbFile::from_pdb_str(&fixture("pdb_openbabel.pdb")).unwrap();
         assert_eq!(ob.atoms.len(), 2);
-        assert!(ob.atoms[0].raw_line.as_deref().unwrap().contains("  1.00  0.00"));
+        assert!(
+            ob.atoms[0]
+                .raw_line
+                .as_deref()
+                .unwrap()
+                .contains("  1.00  0.00")
+        );
 
         let lp = PdbFile::from_pdb_str(&fixture("pdb_ligpargen.pdb")).unwrap();
         assert!(lp.atoms[0].raw_line.as_deref().unwrap().chars().count() < 60);
-        assert!(!lp.atoms[0].raw_line.as_deref().unwrap().contains("  1.00  0.00"));
+        assert!(
+            !lp.atoms[0]
+                .raw_line
+                .as_deref()
+                .unwrap()
+                .contains("  1.00  0.00")
+        );
 
         let df = PdbFile::from_pdb_str(&fixture("pdb_default.pdb")).unwrap();
         let raw = df.atoms[0].raw_line.as_deref().unwrap();
@@ -594,10 +606,7 @@ mod tests {
     fn fallback_with_bad_numeric_field_errors() {
         // 8 fields but parts[1] is not an int -> Python raises -> Err (D2).
         let s = "ATOM   xx Cl LIG 4 1.1 2.2 3.3\n";
-        assert!(matches!(
-            PdbFile::from_pdb_str(s),
-            Err(Error::ParsePdb(_))
-        ));
+        assert!(matches!(PdbFile::from_pdb_str(s), Err(Error::ParsePdb(_))));
     }
 
     // --- PartialEq ---
@@ -631,12 +640,36 @@ mod tests {
     #[test]
     fn partial_eq_checks_base_coordinate() {
         let a = PdbAtom::new(
-            "C", 1, Coordinate::new(0.0, 0.0, 0.0), "C1", "UNL", 1, ' ', "ATOM",
-            1.0, 0.0, "", ' ', ' ', None,
+            "C",
+            1,
+            Coordinate::new(0.0, 0.0, 0.0),
+            "C1",
+            "UNL",
+            1,
+            ' ',
+            "ATOM",
+            1.0,
+            0.0,
+            "",
+            ' ',
+            ' ',
+            None,
         );
         let b = PdbAtom::new(
-            "C", 1, Coordinate::new(0.0, 0.0, 1.0), "C1", "UNL", 1, ' ', "ATOM",
-            1.0, 0.0, "", ' ', ' ', None,
+            "C",
+            1,
+            Coordinate::new(0.0, 0.0, 1.0),
+            "C1",
+            "UNL",
+            1,
+            ' ',
+            "ATOM",
+            1.0,
+            0.0,
+            "",
+            ' ',
+            ' ',
+            None,
         );
         assert_ne!(a, b);
     }

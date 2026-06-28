@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use crate::mole::atom::{Atom, AtomBase};
 use crate::mole::error::{Error, Result};
 use crate::mole::format::{fmt8_3, fmt12_6, py_float_str};
-use crate::mole::molecule::{rotate_atoms, translate_atoms, Molecule};
+use crate::mole::molecule::{Molecule, rotate_atoms, translate_atoms};
 use crate::mole::transform::{Coordinate, Rotation, Transform};
 
 /// An atom in a GROMACS GRO file. Embeds an [`AtomBase`] (composition replaces
@@ -65,7 +65,11 @@ impl GroAtom {
     /// Chemical symbol = first character of `atom_name` (Python `atom_name[0]`).
     /// Empty names yield an empty symbol rather than panicking.
     fn symbol_of(atom_name: &str) -> String {
-        atom_name.chars().next().map(String::from).unwrap_or_default()
+        atom_name
+            .chars()
+            .next()
+            .map(String::from)
+            .unwrap_or_default()
     }
 
     /// Set `atom_name`, keeping `base.symbol` synced to its first character.
@@ -355,12 +359,11 @@ impl GroFile {
         let lines: Vec<&str> = data.lines().collect();
 
         let first = lines.first().map(|s| s.trim()).unwrap_or("");
-        let atomnum: usize =
-            if !first.is_empty() && first.bytes().all(|c| c.is_ascii_digit()) {
-                first.parse().unwrap_or(0)
-            } else {
-                0
-            };
+        let atomnum: usize = if !first.is_empty() && first.bytes().all(|c| c.is_ascii_digit()) {
+            first.parse().unwrap_or(0)
+        } else {
+            0
+        };
 
         let len = self.atoms.len();
 
@@ -433,7 +436,10 @@ impl GroFile {
 
     /// All atoms whose index equals `index` (Python `find_atom`).
     pub fn find_atom(&self, index: i64) -> Vec<&GroAtom> {
-        self.atoms.iter().filter(|a| a.base.index == index).collect()
+        self.atoms
+            .iter()
+            .filter(|a| a.base.index == index)
+            .collect()
     }
 
     // ------------------------- mutation helpers -------------------------

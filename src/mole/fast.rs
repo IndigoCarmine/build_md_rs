@@ -294,7 +294,10 @@ mod tests {
     use proptest::prelude::*;
 
     const INPUT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/fast_input.txt");
-    const EXPECTED: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/fast_expected.txt");
+    const EXPECTED: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/golden/fast_expected.txt"
+    );
     const FLAGS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/fast_flags.txt");
 
     /// Minimal in-test molecule whose atom type is `AtomBase` directly.
@@ -340,11 +343,7 @@ mod tests {
             .filter(|l| !l.trim().is_empty())
             .map(|line| {
                 let mut it = line.split_whitespace().map(|s| s.parse::<f64>().unwrap());
-                Coordinate::new(
-                    it.next().unwrap(),
-                    it.next().unwrap(),
-                    it.next().unwrap(),
-                )
+                Coordinate::new(it.next().unwrap(), it.next().unwrap(), it.next().unwrap())
             })
             .collect()
     }

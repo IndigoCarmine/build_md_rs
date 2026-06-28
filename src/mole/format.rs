@@ -46,7 +46,7 @@ pub fn py_float_str(x: f64) -> String {
         };
     }
     let a = x.abs();
-    if a < 1e-4 || a >= 1e16 {
+    if !(1e-4..1e16).contains(&a) {
         return py_scientific(x);
     }
     let s = format!("{}", x);

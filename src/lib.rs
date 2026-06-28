@@ -10,9 +10,14 @@
 //! <https://github.com/IndigoCarmine/manul_cat_rs/tree/master/src/parsing>).
 pub mod mole;
 
-// Foundation re-exports. Per-format type re-exports (XyzMolecule, GroFile, …) are
-// appended once the format modules land.
+// Foundation re-exports.
 pub use mole::atom::{Atom, AtomBase};
 pub use mole::error::{Error, Result};
 pub use mole::molecule::{Molecule, Substructure, coords_equal};
 pub use mole::transform::{Coordinate, Plane, Rotation, Transform, fit_plane};
+
+// Per-format types, so external users can write `build_md_rs::GroFile`.
+pub use mole::fast::{DEFAULT_CLASH_DISTANCE, FastStruct};
+pub use mole::gro::{GroAtom, GroFile};
+pub use mole::pdb::{PdbAtom, PdbFile};
+pub use mole::xyz::{GAUSSIAN_PARAM_DEFAULT, XyzAtom, XyzMolecule, XyzSubstructure};
