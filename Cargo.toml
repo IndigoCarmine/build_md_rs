@@ -2,5 +2,12 @@
 name = "build_md_rs"
 version = "0.1.0"
 edition = "2024"
+description = "Rust port of the `mole` module of mylibs (molecular file reading: XYZ/GRO/PDB/MOL2)."
 
 [dependencies]
+nalgebra = "0.35"   # Vector3<f64>, UnitQuaternion<f64>, symmetric eigen (plane fit)
+thiserror = "2"     # typed crate Error enum
+
+[dev-dependencies]
+approx = "0.5"      # relative_eq! for post-rotation coordinate math
+proptest = "1"      # round-trip / clash-equivalence invariants

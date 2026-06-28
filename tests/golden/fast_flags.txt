@@ -1,0 +1,4 @@
+is_too_close_default false
+is_too_close_0.5 false
+is_too_close_0.6 true
+is_too_close_1.0 true
