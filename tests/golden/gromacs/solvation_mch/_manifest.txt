@@ -1,0 +1,7 @@
+dummy.top
+grommp.sh
+top_mod.py
+add_mchitp.py
+mdrun.sh
+MCH.itp
+MCH_solventbox.gro

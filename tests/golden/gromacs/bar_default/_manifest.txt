@@ -1,0 +1,5 @@
+setting.mdp
+grommp.sh
+mdrun.sh
+generate_xtc.sh
+ovito.sh

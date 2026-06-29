@@ -4,10 +4,10 @@
 //! oracle**: where Python is lossy or buggy we match it by default and document the
 //! divergence; "better than Python" behaviour is opt-in and off in the parity path.
 //!
-//! The Gromacs-control port is deferred; `mole` is the first pass. The module tree
-//! leaves a clean slot for a future `gromacs` sibling (its `top`/`xtc`/`ndx` parsers
-//! — features absent from the Python library — will follow the conventions of
-//! <https://github.com/IndigoCarmine/manul_cat_rs/tree/master/src/parsing>).
+//! Two modules mirror `mylibs`: [`mole`] (molecular file reading) and [`gromacs`]
+//! (GROMACS simulation control — `.mdp`/`.top`/`.itp` generation and the
+//! calculation-pipeline `launch` orchestration).
+pub mod gromacs;
 pub mod mole;
 
 // Foundation re-exports.

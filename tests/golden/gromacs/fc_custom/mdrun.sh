@@ -1,0 +1,22 @@
+
+# for supporting all gmx (gmx_d, gmx_mpi, gmx) commands
+# Enable alias expansion
+shopt -s expand_aliases
+if command -v gmx_d &> /dev/null
+then
+    alias inner_gmx=gmx_d
+elif command -v gmx_mpi &> /dev/null
+then
+    alias inner_gmx=gmx_mpi
+elif command -v gmx &> /dev/null
+then
+    alias inner_gmx=gmx
+else
+    echo "No gromacs installation found."
+    exit 1
+fi
+# end of alias support
+
+
+echo hi
+ls -la
