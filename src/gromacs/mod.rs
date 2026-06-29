@@ -28,3 +28,11 @@ pub use mdp::{
     EM_MDP, MDParameters, MdpValue, NOSE_HOOVER_PARINELLO_RAHMAN_MDP, PyNum,
     V_RESCALE_C_RESCALE_MDP, V_RESCALE_ONLY_NVT_MDP,
 };
+
+// Calculation types + the pipeline orchestrator.
+pub use calculation::{
+    AWH, BarMethod, Calculation, EM, FileControl, MD, MDType, OverwriteType, RuntimeSolvation,
+    Solvation, SolvationMch, SolvationScp216, launch,
+};
+pub use itp::generate_intermolecular_interactions;
+pub use rosette_maker::{make_half_rosette2, make_oligorosette, make_rosette, make_rosette2};
